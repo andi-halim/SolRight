@@ -1,0 +1,20 @@
+# Folders
+archive/
+data/**
+
+# Agent skills (environment-specific)
+.claude/
+CLAUDE.md
+skills-lock.json
+
+# Python
+__pycache__/
+*.egg-info/
+.venv
+.DS_Store
+
+# Streamlit
+.streamlit/secrets.toml
+
+# Component frontend dependencies (built assets are committed)
+node_modules/
