@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77.0.3", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "solright-shadows"
+version = "0.0.1"
+description = "Live building shadow renderer for SolRight"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Andi Halim", email = "andihalim00@gmail.com" }]
+dependencies = ["streamlit >= 1.51"]
+
+[tool.setuptools.packages.find]
+include = ["solright_shadows*"]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.package-data]
+solright_shadows = ["frontend/build/**/*", "pyproject.toml"]
