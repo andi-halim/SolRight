@@ -6,7 +6,7 @@ Ineichen clear-sky direct and isotropic diffuse light are integrated over a year
 highest obstacle in each direction, so the raised building is traced on its own at its new height and
 combined with today's skyline by maximum; raising a building can only lower a neighbour's sunlight.
 
-Energy and dollars follow conversion.ipynb:
+Energy and dollars:
     kWh/yr  = roof m² × usable fraction × annual kWh/m² × panel efficiency × performance ratio
     use     = roof sqft × floors × kWh/sqft/yr
     $/yr    = min(solar, use) × retail rate + excess solar × export credit
@@ -43,13 +43,13 @@ CONFIG = SolarConfig(bounds=IMPACT_BOUNDS, spacing_m=10.)
 
 @dataclass(frozen=True)
 class Assumptions:
-    """Defaults from conversion.ipynb; none of these values cite a source."""
+    """Default cost assumptions; none of these values cite a source."""
     panel_efficiency: float = 0.20
     performance_ratio: float = 0.80
     usable_roof_fraction: float = 0.3
     rate_usd_per_kwh: float = 0.28  # Approx. Con Edison blended rate.
     export_credit_usd_per_kwh: float = 0.10
-    building_kwh_per_sqft: float = 12.0  # conversion.ipynb default intensity; no land use in dataset 09.
+    building_kwh_per_sqft: float = 12.0  # Assumed default intensity; no land use in dataset 09.
 
 
 def load_footprints(path: str | Path, bounds=IMPACT_BOUNDS) -> gpd.GeoDataFrame:
@@ -124,7 +124,7 @@ def shadow_polygon(footprint, relative_height_m: float, azimuth_deg: float, elev
 
 
 def solar_economics(roof_sqft, floors, annual_kwh_m2, assumptions: Assumptions = Assumptions()) -> pd.DataFrame:
-    """conversion.ipynb: generation, building use, and the bill savings split into offset and export."""
+    """Generation, building use, and the bill savings split into offset and export."""
     a = assumptions
     panel_m2 = np.asarray(roof_sqft, float) * SQFT_TO_M2 * a.usable_roof_fraction
     kwh = panel_m2 * np.asarray(annual_kwh_m2, float) * a.panel_efficiency * a.performance_ratio

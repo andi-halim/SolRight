@@ -1,6 +1,7 @@
 # Folders
 archive/
 data/**
+docs/plans/
 
 # Agent skills (environment-specific)
 .claude/

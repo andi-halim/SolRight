@@ -124,7 +124,7 @@ with st.sidebar:
         raised_id = st.selectbox('Building to raise', options, index=options.index(default_id), format_func=option_label,
                                  key=f'impact_building_{site_id or "all"}', help='Type a BIN to search.')
         added_ft = st.slider('Added height (ft)', 0, 600, 0, step=10, key='impact_added_ft')
-        with st.expander('Cost assumptions · conversion.ipynb'):
+        with st.expander('Cost assumptions'):
             defaults = Assumptions()
             values = {f.name: st.number_input(f.name.replace('_', ' ').capitalize(), value=float(getattr(defaults, f.name)),
                                               min_value=0.0, format='%.3f', key=f'impact_{f.name}')
