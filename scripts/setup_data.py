@@ -38,9 +38,12 @@ def check_parquet(path, columns, *, geographic=False):
             fields = bbox.get(key)
             if not isinstance(fields, list) or not fields:
                 raise ValueError('Missing GeoParquet bounding-box covering metadata')
-            field = schema.field(fields[0])
-            for child in fields[1:]:
-                field = field.type.field(child)
+            try:
+                field = schema.field(fields[0])
+                for child in fields[1:]:
+                    field = field.type.field(child)
+            except KeyError:
+                raise ValueError(f'Bounding-box covering column {".".join(fields)} is not in the file') from None
 
 
 def check_data(root=ROOT):

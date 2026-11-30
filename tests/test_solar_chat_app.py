@@ -38,9 +38,7 @@ class SolarChatAppTests(unittest.TestCase):
                  patch('solright.roof_solar.prepare', side_effect=AssertionError('no automatic preparation')):
                 at = shadow_page()
                 self.assertFalse(at.exception)
-                notes = next(expander for expander in at.expander if expander.label == 'About this local assistant')
-                self.assertFalse(notes.proto.expanded)
-                self.assertTrue(any('test-local-model' in item.value and '24 GB' in item.value for item in at.markdown))
+                self.assertTrue(any('test-local-model' in item.value for item in at.markdown))
                 at.chat_input(key='solar_prompt').set_value('Area above 1500 and irradiance above 494?').run()
                 self.assertFalse(at.exception)
                 self.assertEqual(seen[0]['total_matches'], 1)

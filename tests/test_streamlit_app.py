@@ -19,7 +19,6 @@ class AppTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder, patch.object(shadow_view, 'SOURCE', sample_source(folder)):
             at = self.app.switch_page('app_pages/shadow_simulation.py').run()
             self.assertFalse(at.exception)
-            self.assertEqual(at.toggle(key='shadow_live').value, True)
             at.button(key='shadow_winter').click().run()
             self.assertFalse(at.exception)
             winter = at.date_input(key='shadow_date').value

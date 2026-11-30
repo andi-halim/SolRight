@@ -2,6 +2,7 @@
 archive/
 data/**
 docs/plans/
+docs/templates/
 
 # Agent skills (environment-specific)
 .claude/

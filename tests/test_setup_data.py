@@ -64,20 +64,15 @@ class SetupDataTests(unittest.TestCase):
             ({'crs': None}, 'CRS is unknown'),
             ({'crs': 'EPSG:2263'}, 'WGS84'),
             ({'covering': {}}, 'covering metadata'),
-            ({'covering': {'bbox': {key: ['absent', key] for key in ['xmin', 'ymin', 'xmax', 'ymax']}}}, None),
+            ({'covering': {'bbox': {key: ['absent', key] for key in ['xmin', 'ymin', 'xmax', 'ymax']}}}, 'absent.xmin'),
         ]:
             metadata = dict(original)
             geo = json.loads(metadata[b'geo'])
             geo['columns']['geometry'].update(change)
             metadata[b'geo'] = json.dumps(geo).encode()
             pq.write_table(table.replace_schema_metadata(metadata), path)
-            with self.subTest(change=change):
-                if error:
-                    with self.assertRaisesRegex(ValueError, error):
-                        setup.check_parquet(path, ['geometry'], geographic=True)
-                else:
-                    with self.assertRaises(KeyError):
-                        setup.check_parquet(path, ['geometry'], geographic=True)
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, error):
+                setup.check_parquet(path, ['geometry'], geographic=True)
 
 
 if __name__ == '__main__':

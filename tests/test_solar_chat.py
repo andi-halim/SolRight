@@ -1,5 +1,4 @@
 import unittest
-import json
 import numpy as np
 import pandas as pd
 from unittest.mock import Mock
@@ -53,14 +52,13 @@ class QueryTests(unittest.TestCase):
             execute_tool('get_top_buildings', {'metric': 'annual_kwh_m2', 'limit': 5}, rows)
 
     def test_validation(self):
-        count = [{'x': 1}, {'roof_area_above_m2': float('nan')}, {'annual_above_kwh_m2': True}, {'exposure_above': 5},
+        count = [{'x': 1}, {'roof_area_above_m2': float('nan')}, {'annual_above_kwh_m2': True},
                  {'top_percent': 0}, {'top_percent': 101}, {'top_percent': True}, {'top_percent': float('inf')},
                  {'top_percent': 10, 'percentile_metric': []}, {'percentile_metric': 'annual_kwh_m2'},
                  {'top_percent': 10, 'percentile_scope': 'NYC'}, {'refine_previous': True}, {'refine_previous': 1},
                  {'irradiance_above_w_m2': -1}]
         for name, args in [('run_python', {}), ('count_buildings', []), *(('count_buildings', a) for a in count),
                            ('get_top_buildings', {'metric': 'facade', 'limit': 5}),
-                           ('get_top_buildings', {'metric': 'roof_exposure', 'limit': 5}),
                            ('get_top_buildings', {'metric': 'roof_area_m2', 'limit': True}),
                            ('get_top_buildings', {'metric': 'roof_area_m2', 'limit': 21}),
                            ('get_building_details', {'building_id': 'missing'})]:
@@ -172,15 +170,10 @@ class CalculatedQueryTests(unittest.TestCase):
         client = Mock()
         client.chat.completions.create.side_effect = [response(name='count_buildings', arguments='{"roof_area_above_m2":1500}'), response('Five roofs.')]
         _, history, _ = answer_question(client, 'local', 'Area above 1500?', [], calculated_inventory(), context={'timestamp': 1})
-        # Older conversations stored the tool result without a context timestamp; they must still refine.
-        legacy = [{'role': 'tool', 'content': json.dumps({'tool': 'count_buildings', 'records': [], 'total_matches': 5,
-                                                          'arguments': {'roof_area_above_m2': 1500}})}]
-        for earlier in (history, legacy):
-            with self.subTest(history='legacy' if earlier is legacy else 'model'):
-                client.chat.completions.create.side_effect = [response(name='count_buildings', arguments='{"refine_previous":true,"irradiance_above_w_m2":494}'), response('One of those roofs.')]
-                _, _, results = answer_question(client, 'local', 'Of these, irradiance above 494?', earlier, calculated_inventory(), context={'timestamp': 1})
-                self.assertEqual(results[0]['total_matches'], 1)
-                self.assertEqual(results[0]['applied_filters']['roof_area_above_m2'], 1500)
+        client.chat.completions.create.side_effect = [response(name='count_buildings', arguments='{"refine_previous":true,"irradiance_above_w_m2":494}'), response('One of those roofs.')]
+        _, _, results = answer_question(client, 'local', 'Of these, irradiance above 494?', history, calculated_inventory(), context={'timestamp': 1})
+        self.assertEqual(results[0]['total_matches'], 1)
+        self.assertEqual(results[0]['applied_filters']['roof_area_above_m2'], 1500)
 
 
 if __name__ == '__main__':

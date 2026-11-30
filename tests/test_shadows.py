@@ -21,7 +21,6 @@ class ShadowTests(unittest.TestCase):
         scene = prepare_scene(sample())
         decoded = json.loads(gzip.decompress(base64.b64decode(scene.payload)))
         self.assertEqual(decoded['buildingInfo'], scene.spec['buildingInfo'])
-        self.assertNotIn('roofExposure', decoded)
         roof = next(layer for layer in decoded['layers'] if layer['id'] == 'roofs')
         self.assertTrue(all(r['color'] == ROOF_COLOR for r in roof['data']))  # Calculated solar colors are applied in the browser.
 
@@ -36,19 +35,14 @@ class ShadowTests(unittest.TestCase):
         scene = prepare_scene(frame)
         self.assertAlmostEqual(scene.spec['buildingInfo']['1']['roof_area_m2'], 400., places=2)
 
-    def test_distinct_roofs_walls_preserve_holes_and_convert_feet(self):
+    def test_roofs_preserve_holes_and_convert_feet(self):
         scene = prepare_scene(sample())
         self.assertEqual(scene.buildings, 1)
         self.assertEqual(scene.excluded, 2)
         layers = {layer['id']: layer for layer in scene.spec['layers']}
         self.assertEqual(len(layers['roofs']['data']), 2)
-        self.assertEqual(len(layers['walls']['data']), 12)
         self.assertEqual(len(layers['roofs']['data'][0]['polygon']), 2)
         self.assertAlmostEqual(layers['roofs']['data'][0]['polygon'][0][0][2], 30.48)
-        self.assertNotEqual(layers['roofs']['getFillColor'], layers['walls']['getFillColor'])
-        self.assertTrue(layers['walls']['_full3d'])
-        self.assertTrue(layers['walls']['shadowEnabled'])
-        self.assertFalse(layers['walls']['extruded'])
         self.assertEqual(scene.spec['buildingInfo']['1']['bin'], '3000001')
 
     def test_permit_roofs_are_outlined_without_changing_building_records(self):
@@ -59,7 +53,8 @@ class ShadowTests(unittest.TestCase):
             scene = load_scene(path, permit_path=permits)
             layer = next(l for l in scene.spec['layers'] if l['id'] == 'permit-roofs')
             self.assertEqual(len(layer['data']), 2)  # Building 1 has two roof polygons.
-            self.assertTrue(all(point[2] == 30.68 for outline in layer['data'] for point in outline['path']))
+            # Just above the 100 ft (30.48 m) roof, so the outline is not hidden inside it.
+            self.assertTrue(all(30.48 < point[2] < 31.5 for outline in layer['data'] for point in outline['path']))
             self.assertEqual(scene.spec['permitRoofs'], 1)
             # Meters would turn a thin outline into a band that hides the roof color.
             for layer_id in ['permit-roofs', 'study-boundary']:

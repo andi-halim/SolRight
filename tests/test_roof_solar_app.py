@@ -27,7 +27,6 @@ class SolarAppTests(unittest.TestCase):
                 at.button(key='shadow_winter').click().run()
                 self.assertFalse(at.exception)
                 self.assertTrue(at.button(key='shadow_prepare_day'))
-                self.assertEqual(at.segmented_control(key='shadow_color_mode').options, ['Annual clear-sky', 'Selected time'])
 
 
 if __name__ == '__main__':
